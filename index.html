@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分数の変換練習帳</title>
+    <!-- Kosugi Maru フォントの読み込み -->
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --accent-color: #ff9f43;
+            --success-color: #2ecc71;
+            --danger-color: #ff4757;
+            --bg-color: #fdfcf0;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: "Kosugi Maru", "Noto Sans JP", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .no-print {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            font-family: inherit;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-new { background-color: var(--accent-color); }
+        .btn-check { background-color: var(--success-color); }
+        .btn-save { background-color: #9b59b6; }
+        .btn-print { background-color: var(--primary-color); }
+
+        .page {
+            background: white;
+            width: 95%;
+            max-width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 20px 0;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 10px;
+            border-bottom: 3px double var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .instruction-banner {
+            background: #f0f7ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-info-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .name-box {
+            border-bottom: 2px solid #333;
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            align-items: baseline;
+            padding-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .name-box input {
+            border: none;
+            font-family: inherit;
+            font-size: 20px;
+            width: 100%;
+            outline: none;
+            background: transparent;
+        }
+
+        #score-display {
+            font-size: 24px;
+            color: var(--danger-color);
+            font-weight: bold;
+            min-height: 30px;
+            text-align: right;
+        }
+
+        .problem-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .problem-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #fff;
+            min-height: 160px;
+        }
+
+        .p-num {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 28px;
+            height: 28px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .convert-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* 分数表示スタイル */
+        .fraction-display {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+        }
+        .frac-num { border-bottom: 2px solid #333; padding: 0 5px; line-height: 1.1; }
+        .frac-den { padding: 0 5px; line-height: 1.1; }
+        .whole-num { font-size: 36px; }
+
+        /* 入力エリア */
+        .ans-area {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .whole-input {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .frac-field {
+            width: 45px;
+            height: 45px;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 22px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .frac-line-input {
+            width: 50px;
+            height: 2px;
+            background: #333;
+            margin: 3px 0;
+        }
+
+        .mark {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 50px;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .correct, .wrong { color: var(--danger-color); }
+
+        /* モーダル */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 450px;
+            width: 85%;
+        }
+        .modal-content p { line-height: 1.6; font-size: 18px; }
+
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            .no-print, #modal-overlay, #fireworks { display: none !important; }
+            body { background: white; }
+            .page { box-shadow: none; border: none; width: 100%; margin: 0; padding: 0; }
+            .mark, #score-display { display: none !important; }
+            .problem-card { border-color: #ccc; }
+            input { border: 2px solid #333 !important; }
+        }
+
+        canvas#fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2500;
+        }
+
+        @media (max-width: 600px) {
+            .problem-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="no-print">
+    <button class="btn-new" onclick="makeProblems()">新しい問題</button>
+    <button class="btn-check" onclick="check()">答え合わせ</button>
+    <button class="btn-save" onclick="downloadResult()">結果を画像で保存</button>
+    <button class="btn-print" onclick="handlePrint()">印刷する</button>
+</div>
+
+<div class="page" id="capture-target">
+    <h1>分数の変換練習帳</h1>
+
+    <div class="instruction-banner">
+        つぎの分数を <b>別のあらわし方</b> に 直しましょう。<br>
+        （帯分数は仮分数に、仮分数は帯分数か整数に直します）
+    </div>
+
+    <div class="header-info">
+        <div id="today-date" style="font-weight:bold; padding-top:5px;"></div>
+        <div class="user-info-right">
+            <div class="name-box">
+                <span style="flex-shrink:0; margin-right:5px;">なまえ：</span>
+                <input type="text" id="user-name" placeholder="なまえをかいてね">
+            </div>
+            <div id="score-display"></div>
+        </div>
+    </div>
+
+    <div id="problem-area" class="problem-list"></div>
+</div>
+
+<div id="modal-overlay">
+    <div class="modal-content">
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <button style="background:var(--primary-color); margin-top:15px; color:white; border:none; padding:10px 30px; border-radius:30px; cursor:pointer;" onclick="closeModal()">とじる</button>
+    </div>
+</div>
+
+<script>
+    let problemData = [];
+    let currentScore = 0;
+
+    function handlePrint() { window.focus(); setTimeout(() => window.print(), 250); }
+
+    function zenToHan(str) {
+        return str.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).trim();
+    }
+
+    const today = new Date();
+    document.getElementById('today-date').innerText = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+    function getFractionHTML(whole, num, den) {
+        let html = '<div class="fraction-display">';
+        if (whole > 0) html += `<span class="whole-num">${whole}</span>`;
+        html += `<div class="fraction"><div class="frac-num">${num}</div><div class="frac-den">${den}</div></div>`;
+        html += '</div>';
+        return html;
+    }
+
+    function makeProblems() {
+        const area = document.getElementById('problem-area');
+        area.innerHTML = '';
+        document.getElementById('score-display').innerText = '';
+        problemData = [];
+
+        for (let i = 1; i <= 10; i++) {
+            // type: 0 = Mixed to Improper, 1 = Improper to Mixed/Integer
+            let type = Math.floor(Math.random() * 2);
+            let whole = 0, num, den, correctAns = {};
+
+            const baseDenom = [2, 3, 4, 5, 6, 7, 8, 9, 10][Math.floor(Math.random() * 9)];
+
+            if (type === 0) {
+                // 帯分数 → 仮分数
+                whole = Math.floor(Math.random() * 3) + 1;
+                den = baseDenom;
+                num = Math.floor(Math.random() * (den - 1)) + 1;
+                
+                correctAns = { type: 'improper', num: whole * den + num, den: den };
+            } else {
+                // 仮分数 → 帯分数 or 整数
+                den = baseDenom;
+                // 1より大きく、5倍以内
+                const totalNum = Math.floor(Math.random() * (den * 4)) + den + 1;
+                num = totalNum;
+
+                if (totalNum % den === 0) {
+                    correctAns = { type: 'integer', val: totalNum / den };
+                } else {
+                    correctAns = { type: 'mixed', whole: Math.floor(totalNum / den), num: totalNum % den, den: den };
+                }
+            }
+
+            problemData.push(correctAns);
+
+            const card = document.createElement('div');
+            card.className = 'problem-card';
+            
+            let problemHTML = getFractionHTML(whole, type === 0 ? num : num, den);
+            let inputHTML = '';
+
+            if (correctAns.type === 'improper') {
+                inputHTML = `
+                    <div class="fraction">
+                        <input type="text" class="frac-field" id="ans-num-${i}" oninput="this.value=zenToHan(this.value)">
+                        <div class="frac-line-input"></div>
+                        <input type="text" class="frac-field" id="ans-den-${i}" oninput="this.value=zenToHan(this.value)">
+                    </div>
+                `;
+            } else if (correctAns.type === 'mixed') {
+                inputHTML = `
+                    <div class="ans-area">
+                        <input type="text" class="whole-input" id="ans-whole-${i}" oninput="this.value=zenToHan(this.value)">
+                        <div class="fraction">
+                            <input type="text" class="frac-field" id="ans-num-${i}" oninput="this.value=zenToHan(this.value)">
+                            <div class="frac-line-input"></div>
+                            <input type="text" class="frac-field" id="ans-den-${i}" oninput="this.value=zenToHan(this.value)">
+                        </div>
+                    </div>
+                `;
+            } else {
+                inputHTML = `<input type="text" class="whole-input" id="ans-val-${i}" oninput="this.value=zenToHan(this.value)">`;
+            }
+
+            card.innerHTML = `
+                <div class="p-num">${i}</div>
+                <div class="convert-row">
+                    ${problemHTML} <span>→</span> ${inputHTML}
+                </div>
+                <div id="mark-${i}" class="mark"></div>
+            `;
+            area.appendChild(card);
+        }
+    }
+
+    function check() {
+        currentScore = 0;
+        let unansweredCount = 0;
+
+        for (let i = 1; i <= 10; i++) {
+            const data = problemData[i-1];
+            const mark = document.getElementById(`mark-${i}`);
+            let isCorrect = false;
+
+            if (data.type === 'improper') {
+                const uNum = parseInt(document.getElementById(`ans-num-${i}`).value);
+                const uDen = parseInt(document.getElementById(`ans-den-${i}`).value);
+                if (isNaN(uNum) || isNaN(uDen)) { unansweredCount++; }
+                if (uNum === data.num && uDen === data.den) isCorrect = true;
+            } else if (data.type === 'mixed') {
+                const uWhole = parseInt(document.getElementById(`ans-whole-${i}`).value);
+                const uNum = parseInt(document.getElementById(`ans-num-${i}`).value);
+                const uDen = parseInt(document.getElementById(`ans-den-${i}`).value);
+                if (isNaN(uWhole) || isNaN(uNum) || isNaN(uDen)) { unansweredCount++; }
+                if (uWhole === data.whole && uNum === data.num && uDen === data.den) isCorrect = true;
+            } else {
+                const uVal = parseInt(document.getElementById(`ans-val-${i}`).value);
+                if (isNaN(uVal)) { unansweredCount++; }
+                if (uVal === data.val) isCorrect = true;
+            }
+
+            if (isCorrect) {
+                mark.innerHTML = '〇';
+                mark.className = 'mark correct';
+                currentScore += 10;
+            } else {
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+            }
+        }
+
+        document.getElementById('score-display').innerText = `${currentScore} / 100点`;
+
+        let title = "答え合わせ";
+        let message = "";
+
+        if (currentScore === 100) {
+            launchFireworks();
+            title = "✨ かんぺき！ 100点満点！ ✨";
+            message = "すごすぎる！分数の変換を完ぺきにマスターしたね！<br>" +
+                      "帯分数も仮分数も自由自在だ。算数の力がめちゃくちゃついているよ！<br>" +
+                      "君ならもっと難しい問題もどんどん解けるようになるよ。<br>" +
+                      "この調子で、自信を持って進んでいこう！";
+        } else if (currentScore <= 20 && currentScore > 0) {
+            title = "よくがんばったね！";
+            message = `正解が <strong>${currentScore / 10}問</strong> あったよ！まずは正解できた自分をほめてあげよう！<br>` +
+                      "・帯分数を仮分数にするには、<strong>「整数×分母＋分子」</strong>をするんだよ。<br>" +
+                      "・仮分数を帯分数にするには、<strong>「分子÷分母」</strong>をして、商を整数、あまりを分子にするんだ。<br>" +
+                      "もう一度だけ、落ち着いて数えてチャレンジしてみよう！次はもっと「〇」が増えるよ！";
+        } else if (currentScore === 0) {
+            title = "次はきっとできるよ！";
+            message = "むずかしかったかな？でも、最後まで挑戦したことがとってもえらいよ！<br>" +
+                      "分数の図を思い出しながら考えると、やり方が分かりやすくなるよ。<br>" +
+                      "分母（下の数）は変わらないのがポイントだよ。<br>" +
+                      "もう一度問題をよく見て、ゆっくり解いてみよう。次は絶対に「〇」が増えるよ。がんばれ！";
+        } else if (unansweredCount > 0) {
+            title = "おわったよ！";
+            message = `点数は <strong>${currentScore}点</strong> でした！<br>` +
+                      "まだ空いているところがあるみたいだね。<br>" +
+                      "全部うめると、もっと点数がアップするかもしれないよ！<br>" +
+                      "全部の問題にこたえてみよう！";
+        } else {
+            title = "いい調子だね！";
+            message = `点数は <strong>${currentScore}点</strong> でした！<br>` +
+                      "あと一歩で満点だね。おしい！<br>" +
+                      "掛け算や割り算でミスをしていなかったか、もう一度確認してみよう。<br>" +
+                      "君の力なら次はきっと100点がとれるよ。もう一度やってみよう！";
+        }
+
+        showModal(title, message);
+    }
+
+    function showModal(title, msg) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-message').innerHTML = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    async function downloadResult() {
+        const target = document.getElementById('capture-target');
+        const name = document.getElementById('user-name').value || "なまえなし";
+        showModal("保存中", "画像を生成しています...");
+        try {
+            const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#fdfcf0" });
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `分数変換練習_${name}.jpg`;
+            a.click();
+            closeModal();
+        } catch (e) {
+            showModal("エラー", "保存に失敗しました。");
+        }
+    }
+
+    const f_canvas = document.getElementById('fireworks');
+    const ctx = f_canvas.getContext('2d');
+    let particles = [];
+    function f_resize() { f_canvas.width = window.innerWidth; f_canvas.height = window.innerHeight; }
+    window.addEventListener('resize', f_resize);
+    f_resize();
+
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.vel = { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 };
+            this.life = 1.0;
+        }
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+        }
+        update() { this.x += this.vel.x; this.y += this.vel.y; this.vel.y += 0.15; this.life -= 0.02; }
+    }
+
+    let animationId = null;
+    function launchFireworks() {
+        const colors = ['#FF5252', '#FFEB3B', '#2196F3', '#E91E63', '#00E676'];
+        for(let f=0; f<8; f++) {
+            setTimeout(() => {
+                const x = Math.random()*f_canvas.width;
+                const y = Math.random()*f_canvas.height*0.5;
+                const color = colors[Math.floor(Math.random()*colors.length)];
+                for(let i=0; i<40; i++) particles.push(new Particle(x, y, color));
+            }, f*200);
+        }
+        if(!animationId) f_animate();
+    }
+
+    function f_animate() {
+        ctx.clearRect(0,0,f_canvas.width, f_canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => { p.update(); p.draw(); });
+        if(particles.length > 0) animationId = requestAnimationFrame(f_animate);
+        else animationId = null;
+    }
+
+    window.onload = makeProblems;
+</script>
+</body>
+</html>
